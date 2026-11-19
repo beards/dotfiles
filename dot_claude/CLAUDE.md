@@ -2,9 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code).
 
+These rules are **account-independent**: other config dirs import this file verbatim
+(e.g. the TXOne corporate `$CLAUDE_CONFIG_DIR`). So keep every Claude-config path here
+resolved through `$CLAUDE_CONFIG_DIR` — never hardcode `~/.claude`, which is only this,
+the personal, config dir. Anything that is true for one account only belongs in that
+account's own CLAUDE.md, not here.
+
 ## Claude Code harness conventions
 
-Configured in `~/.claude/settings.json`:
+Configured in `$CLAUDE_CONFIG_DIR/settings.json` (the active config dir; `~/.claude` when unset):
 
 - **Auto mode is the default** (`permissions.defaultMode: "auto"`). The user expects Claude to proceed autonomously on reversible work and only stop for destructive or shared-system actions.
 - **Destructive git is denied at the harness level.** `git push --force*`, `git push -f*`, and `git filter-branch*` are blocked by `permissions.deny`; `git reset --hard*` and `git rebase*` are soft-denied. Do not attempt to work around these — if an operation genuinely requires them, ask the user to run it.
@@ -49,6 +55,7 @@ Any durable work product — plans, specs, subagent reports, review findings, in
 
 ## claude-obsidian skills
 
-Before invoking any `claude-obsidian` skill (`/save`, `/wiki`, `/wiki-ingest`, `/wiki-query`, `/wiki-lint`, `/autoresearch`, `/canvas`, `/wiki-fold`), read `~/.claude/claude-obsidian.md` for vault path resolution and fallback rules. Do NOT use `@claude-obsidian.md` import syntax — that defeats the purpose by inlining it back into context.
+Before invoking any `claude-obsidian` skill (`/save`, `/wiki`, `/wiki-ingest`, `/wiki-query`, `/wiki-lint`, `/autoresearch`, `/canvas`, `/wiki-fold`), read `$CLAUDE_CONFIG_DIR/claude-obsidian.md` — or `~/.claude/claude-obsidian.md` if the
+active config dir has no copy — for vault path resolution and fallback rules. Do NOT use `@claude-obsidian.md` import syntax — that defeats the purpose by inlining it back into context.
 
 @RTK.md
