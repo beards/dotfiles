@@ -22,9 +22,12 @@ brew install oven-sh/bun/bun
 #   uv         `uv tool`-installed helpers (e.g. graphify)
 #   node       MCP servers (context7, etc.)
 #   gh         GitHub ops referenced in CLAUDE.md
-#   claude-code  the CLI itself
+#   claude-code  the CLI itself — installed as the native build, NOT the Homebrew
+#                Cask: the Cask re-applies com.apple.quarantine on every upgrade,
+#                which blocks the binary behind a Gatekeeper prompt that launchd
+#                jobs can never answer. The native build self-updates instead.
 brew install jq uv node gh rtk
-brew install --cask claude-code@latest
+command -v claude >/dev/null 2>&1 || curl -fsSL https://claude.ai/install.sh | bash -s latest
 
 brew list --cask karabiner-elements >/dev/null 2>&1 || brew install --cask karabiner-elements
 
