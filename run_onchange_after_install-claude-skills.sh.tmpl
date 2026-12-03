@@ -21,7 +21,7 @@ brew install agentsview
 uv tool install agentsview   # no Linux cask; PyPI ships the same binary (manylinux wheels)
 {{- end }}
 uv tool install graphifyy  # CLI only; install the skill per repo, not globally
-npm install -g agent-browser
+npm install -g --allow-scripts=agent-browser agent-browser  # allow its postinstall
 agent-browser install   # pinned Chrome build; no-op once that build is present
 
 agentsview skills install
