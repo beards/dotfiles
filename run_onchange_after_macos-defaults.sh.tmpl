@@ -1,0 +1,16 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+#
+# macOS user defaults. Re-runs whenever this file changes; every write is
+# idempotent. Renders empty (and is skipped) on non-darwin hosts.
+#
+# Finder reads these at launch: log out or `killall Finder` to pick them up.
+
+set -euo pipefail
+
+# Stop Finder from writing .DS_Store files on network shares and USB/removable
+# volumes. macOS has no supported setting for the local disk; the global
+# gitignore (~/.config/git/ignore) keeps those out of repos instead.
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
+{{ end -}}
