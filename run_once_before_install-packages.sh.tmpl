@@ -60,6 +60,25 @@ if [ -f /etc/debian_version ] || [ -f /etc/lsb-release ]; then
         curl -fsSL https://bun.sh/install | bash
     fi
 
+    # Claude Code stack (see the macOS list above): jq, node, gh
+    sudo apt-get install -y curl jq
+    if ! command -v node &>/dev/null; then
+        curl -fsSL https://deb.nodesource.com/setup_lts.x -o /tmp/nodesource_setup.sh
+        sudo -E bash /tmp/nodesource_setup.sh && rm -f /tmp/nodesource_setup.sh
+        sudo apt-get install -y nodejs
+    fi
+    if ! command -v gh &>/dev/null; then
+        # https://github.com/cli/cli/blob/trunk/docs/install_linux.md
+        sudo mkdir -p -m 755 /etc/apt/keyrings
+        curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+            | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null
+        sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+            | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+        sudo apt-get update -y
+        sudo apt-get install -y gh
+    fi
+
 elif [ -f /etc/redhat-release ]; then
     # Red Hat/CentOS
     sudo yum -y update
@@ -76,6 +95,32 @@ elif [ -f /etc/redhat-release ]; then
     if ! command -v bun &>/dev/null && [ ! -x "$HOME/.bun/bin/bun" ]; then
         curl -fsSL https://bun.sh/install | bash
     fi
+    # Claude Code stack (see the macOS list above): jq (EPEL), node, gh
+    sudo yum -y install curl jq
+    if ! command -v node &>/dev/null; then
+        curl -fsSL https://rpm.nodesource.com/setup_lts.x -o /tmp/nodesource_setup.sh
+        sudo bash /tmp/nodesource_setup.sh && rm -f /tmp/nodesource_setup.sh
+        sudo yum install -y nodejs
+    fi
+    if ! command -v gh &>/dev/null; then
+        # https://github.com/cli/cli/blob/trunk/docs/install_linux.md
+        if dnf --version 2>/dev/null | grep -q '^dnf5'; then
+            sudo dnf install -y dnf5-plugins
+            sudo dnf config-manager addrepo --from-repofile=https://cli.github.com/packages/rpm/gh-cli.repo
+        else
+            sudo dnf install -y 'dnf-command(config-manager)'
+            sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo
+        fi
+        sudo dnf install -y gh
+    fi
 fi
+
+# Claude Code stack, distro-independent: user-level installs into ~/.local/bin
+command -v uv &>/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+command -v rtk &>/dev/null || curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh
+command -v claude &>/dev/null || curl -fsSL https://claude.ai/install.sh | bash -s latest
+# Global npm packages (agent-browser, ...) without sudo: NodeSource's npm
+# otherwise installs into root-owned /usr/lib/node_modules.
+if command -v npm &>/dev/null; then npm config set prefix "$HOME/.local"; fi
 
 {{ end -}}

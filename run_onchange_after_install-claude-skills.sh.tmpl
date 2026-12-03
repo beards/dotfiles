@@ -11,6 +11,9 @@
 #                               comes from .chezmoiexternal.toml
 #   answer-me-with-html         Claude Code plugin, declared in settings.json
 set -euo pipefail
+# uv, rtk, claude and npm globals live here on Linux; chezmoi scripts run in a
+# fresh process, so a first apply may not have it on PATH yet.
+export PATH="$HOME/.local/bin:$PATH"
 
 {{ if eq .chezmoi.os "darwin" -}}
 brew install agentsview
