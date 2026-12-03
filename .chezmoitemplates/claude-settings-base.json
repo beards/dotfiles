@@ -26,6 +26,11 @@
             "type": "command",
             "command": "~/.claude/account-info.sh",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/am-widen-doc.sh",
+            "timeout": 10
           }
         ]
       }
