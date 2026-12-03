@@ -20,5 +20,9 @@ npm install -g agent-browser
 agent-browser install   # pinned Chrome build; no-op once that build is present
 
 agentsview skills install
+# The skill and its agent search through the agentsview MCP server; without it
+# registered they cannot work. `memory` profile: only the 3 retrieval tools.
+claude mcp get agentsview >/dev/null 2>&1 \
+  || claude mcp add --scope user agentsview -- agentsview mcp --profile memory
 # graphify is deliberately not installed as a global skill: add it to the
 # repos that need it.
