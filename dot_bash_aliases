@@ -92,3 +92,7 @@ alias c='copilot --yolo --experimental'
 alias genpw='LC_ALL=C tr -dc "A-Za-z0-9" </dev/urandom | head -c 16; echo'
 
 alias yd=yt-dlp
+
+# macOS: keep bsdtar from adding AppleDouble ._* entries to archives
+# (no effect on cp, and ignored on Linux).
+export COPYFILE_DISABLE=1
