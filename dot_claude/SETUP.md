@@ -18,7 +18,7 @@ Run `~/.claude/doctor.sh` at any time to check what's missing.
 | `node` / `npx` | `brew install node` | MCP servers (context7, …) |
 | `gh` | `brew install gh` | GitHub operations referenced in `CLAUDE.md` |
 | `chezmoi` | `brew install chezmoi` (or the install one-liner) | can't sync this config |
-| `agentsview` | `brew install agentsview` | the `agentsview-finding-history` skill (`agentsview skills install`) |
+| `agentsview` | `brew install agentsview` (macOS) / `uv tool install agentsview` (Linux) | the `agentsview-finding-history` skill (`agentsview skills install`) |
 | `graphify` | `uv tool install graphifyy` | installing the `graphify` skill into a repo that needs it (not installed globally) |
 | `agent-browser` | `npm i -g agent-browser` | the `agent-browser` skill is only a stub pointing at the CLI |
 

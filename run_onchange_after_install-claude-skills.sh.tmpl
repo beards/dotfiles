@@ -6,7 +6,7 @@
 # Every step is idempotent.
 #
 # Skill                       Tool / install
-#   agentsview-finding-history  agentsview  (brew)      -> agentsview skills install
+#   agentsview-finding-history  agentsview  (brew / uv) -> agentsview skills install
 #   agent-browser               agent-browser (npm -g); the skill stub itself
 #                               comes from .chezmoiexternal.toml
 #   answer-me-with-html         Claude Code plugin, declared in settings.json
@@ -14,6 +14,8 @@ set -euo pipefail
 
 {{ if eq .chezmoi.os "darwin" -}}
 brew install agentsview
+{{- else -}}
+uv tool install agentsview   # no Linux cask; PyPI ships the same binary (manylinux wheels)
 {{- end }}
 uv tool install graphifyy  # CLI only; install the skill per repo, not globally
 npm install -g agent-browser
