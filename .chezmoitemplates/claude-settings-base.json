@@ -45,6 +45,18 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf %s '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"以上是 subagent 的回報。回覆使用者時一律用正體中文。\"}}'",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
@@ -91,5 +103,8 @@
       "Never do `git push --force`"
     ]
   },
-  "skipWorkflowUsageWarning": true
+  "skipWorkflowUsageWarning": true,
+  "env": {
+    "CLAUDE_CODE_SILENT_TURN_REMINDER_TEXT": "使用者有一陣子沒收到你的消息了。用正體中文簡短說明你正在做什麼，然後繼續。"
+  }
 }
