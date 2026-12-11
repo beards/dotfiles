@@ -19,7 +19,7 @@ Run `~/.claude/doctor.sh` at any time to check what's missing.
 | `gh` | `brew install gh` | GitHub operations referenced in `CLAUDE.md` |
 | `chezmoi` | `brew install chezmoi` (or the install one-liner) | can't sync this config |
 | `agentsview` | `brew install agentsview` (macOS) / `uv tool install agentsview` (Linux) | the `agentsview-finding-history` skill (`agentsview skills install`) |
-| `graphify` | `uv tool install graphifyy` | installing the `graphify` skill into a repo that needs it (not installed globally) |
+| `graphify` | `uv tool install graphifyy` | the `graphify` skill lives in each repo that needs it (not installed globally): copy the package's `graphify/skill.md` to `.claude/skills/graphify/SKILL.md` plus its `references/`. Do not run `graphify install`: it writes to `$CLAUDE_CONFIG_DIR` (skills and CLAUDE.md) |
 | `agent-browser` | `npm i -g agent-browser` | the `agent-browser` skill is only a stub pointing at the CLI |
 
 All of these are installed by the chezmoi bootstrap scripts:
