@@ -26,6 +26,11 @@
             "type": "command",
             "command": "~/.claude/account-info.sh",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/am-widen-doc.sh",
+            "timeout": 10
           }
         ]
       }
@@ -40,6 +45,18 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf %s '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"以上是 subagent 的回報。回覆使用者時一律用正體中文。\"}}'",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
@@ -49,13 +66,8 @@
   "enabledPlugins": {
     "codex@openai-codex": true,
     "discord@claude-plugins-official": true,
-    "code-review@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": true,
-    "commit-commands@claude-plugins-official": true,
     "serena@claude-plugins-official": false,
-    "code-simplifier@claude-plugins-official": true,
     "claude-obsidian@claude-obsidian-marketplace": true,
     "answer-me-with-html@answer-me-with-html": true
   },
@@ -91,5 +103,8 @@
       "Never do `git push --force`"
     ]
   },
-  "skipWorkflowUsageWarning": true
+  "skipWorkflowUsageWarning": true,
+  "env": {
+    "CLAUDE_CODE_SILENT_TURN_REMINDER_TEXT": "使用者有一陣子沒收到你的消息了。用正體中文簡短說明你正在做什麼，然後繼續。"
+  }
 }

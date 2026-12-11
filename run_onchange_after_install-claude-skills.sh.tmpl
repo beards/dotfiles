@@ -6,23 +6,28 @@
 # Every step is idempotent.
 #
 # Skill                       Tool / install
-#   agentsview-finding-history  agentsview  (brew)      -> agentsview skills install
-#   graphify                    graphifyy   (uv tool)   -> graphify install --platform claude
+#   agentsview-finding-history  agentsview  (brew / uv) -> agentsview skills install
 #   agent-browser               agent-browser (npm -g); the skill stub itself
 #                               comes from .chezmoiexternal.toml
 #   answer-me-with-html         Claude Code plugin, declared in settings.json
 set -euo pipefail
+# uv, rtk, claude and npm globals live here on Linux; chezmoi scripts run in a
+# fresh process, so a first apply may not have it on PATH yet.
+export PATH="$HOME/.local/bin:$PATH"
 
 {{ if eq .chezmoi.os "darwin" -}}
 brew install agentsview
+{{- else -}}
+uv tool install agentsview   # no Linux cask; PyPI ships the same binary (manylinux wheels)
 {{- end }}
-uv tool install graphifyy
-npm install -g agent-browser
+uv tool install graphifyy  # CLI only; install the skill per repo, not globally
+npm install -g --allow-scripts=agent-browser agent-browser  # allow its postinstall
 agent-browser install   # pinned Chrome build; no-op once that build is present
 
 agentsview skills install
-graphify install --platform claude
-# graphify install appends a registration block to ~/.claude/CLAUDE.md. The
-# skill is discovered from ~/.claude/skills anyway, so drop the block again
-# (it is always appended at the end of the file).
-sed -i.bak '/^# graphify$/,$d' ~/.claude/CLAUDE.md && rm -f ~/.claude/CLAUDE.md.bak
+# The skill and its agent search through the agentsview MCP server; without it
+# registered they cannot work. `memory` profile: only the 3 retrieval tools.
+claude mcp get agentsview >/dev/null 2>&1 \
+  || claude mcp add --scope user agentsview -- agentsview mcp --profile memory
+# graphify is deliberately not installed as a global skill: add it to the
+# repos that need it.

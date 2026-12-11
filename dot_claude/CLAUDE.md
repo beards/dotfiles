@@ -53,6 +53,10 @@ Any durable work product — plans, specs, subagent reports, review findings, in
 - **Subagents write files, return verdicts.** When dispatching subagents — reviewers included, not just implementers — instruct them to write their full output to a named file and return only a brief status/verdict. Never let a long artifact ride back inline; it then re-rides in every later turn's context.
 
 
+## Recalling past sessions
+
+When earlier decisions, rationale, fixes or context from past sessions may help, use the `agentsview-finding-history` skill (AgentsView MCP search) — do not grep `$CLAUDE_CONFIG_DIR/projects/*.jsonl` by hand.
+
 ## claude-obsidian skills
 
 Before invoking any `claude-obsidian` skill (`/save`, `/wiki`, `/wiki-ingest`, `/wiki-query`, `/wiki-lint`, `/autoresearch`, `/canvas`, `/wiki-fold`), read `$CLAUDE_CONFIG_DIR/claude-obsidian.md` — or `~/.claude/claude-obsidian.md` if the
