@@ -24,10 +24,29 @@ uv tool install graphifyy  # CLI only; install the skill per repo, not globally
 npm install -g --allow-scripts=agent-browser agent-browser  # allow its postinstall
 agent-browser install   # pinned Chrome build; no-op once that build is present
 
+# Respect machine-local data-dir scoping when present: some machines keep one
+# agentsview database per Claude account, set AGENTSVIEW_DATA_DIR in each
+# config's settings.json env block, and gate the bare command so it refuses to
+# run unscoped. Reuse that value here and pin it on the MCP server; without it,
+# agentsview falls back to its default data dir (~/.agentsview).
+claude_cfg="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+av_dir="$(jq -r '.env.AGENTSVIEW_DATA_DIR // empty' "$claude_cfg/settings.json" 2>/dev/null || true)"
+av_env=()
+if [ -n "$av_dir" ]; then
+  export AGENTSVIEW_DATA_DIR="$av_dir"
+  av_env=(-e "AGENTSVIEW_DATA_DIR=$av_dir")
+fi
+
 agentsview skills install
 # The skill and its agent search through the agentsview MCP server; without it
-# registered they cannot work. `memory` profile: only the 3 retrieval tools.
+# registered they cannot work. `memory` profile: only the 3 retrieval tools,
+# on agentsview versions that have it.
+av_profile=()
+case "$(agentsview mcp --help 2>&1)" in
+  *--profile*) av_profile=(--profile memory) ;;
+esac
 claude mcp get agentsview >/dev/null 2>&1 \
-  || claude mcp add --scope user agentsview -- agentsview mcp --profile memory
+  || claude mcp add agentsview --scope user ${av_env[@]+"${av_env[@]}"} \
+       -- agentsview mcp ${av_profile[@]+"${av_profile[@]}"}
 # graphify is deliberately not installed as a global skill: add it to the
 # repos that need it.
