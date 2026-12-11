@@ -23,4 +23,7 @@
     "light": "One Light",
     "dark": "One Dark",
   },
+  "markdown_preview": {
+    "limit_content_width": false,
+  },
 }
