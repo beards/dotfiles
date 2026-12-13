@@ -69,7 +69,8 @@
     "frontend-design@claude-plugins-official": true,
     "serena@claude-plugins-official": false,
     "claude-obsidian@claude-obsidian-marketplace": true,
-    "answer-me-with-html@answer-me-with-html": true
+    "answer-me-with-html@answer-me-with-html": true,
+    "mattpocock-skills@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "claude-obsidian-marketplace": {
