@@ -12,7 +12,7 @@ Personal dotfiles managed with [chezmoi](https://www.chezmoi.io/). Targets macOS
 | Git | `private_dot_config/git/` (`config.tmpl` + per-profile includes, `ignore`) |
 | macOS | `private_dot_config/karabiner/`, `private_dot_config/iterm2/` (iTerm2 settings snapshot; both only applied on darwin) |
 | Claude Code | `dot_claude/` (settings + skills) |
-| Scripts | `scripts/` (helpers on `$PATH` via `$HOME/scripts`) |
+| Scripts | `scripts/` (helpers on `$PATH` via `$HOME/scripts`); `scripts/plamo-translate/` (macOS, see below) |
 | Bootstrap | `run_once_before_install-packages.sh.tmpl`, `run_onchange_after_install-vim-plugins.sh.tmpl` |
 
 Key chezmoi config:
@@ -85,6 +85,28 @@ Pick `minimal = true` when the machine is old, offline, or you lack sudo. It ski
 - Vundle external clone
 
 You still get shell rc files, aliases, tmux/screen config, and vimrc — enough to feel at home without touching the system.
+
+## System-wide translation (PLaMo, macOS)
+
+`scripts/plamo-translate/` translates the selected text in any app with a local [PLaMo 3 Translate](https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF) model. Press **Ctrl+Option+T**: a sound plays, then a dialog shows the Traditional Chinese translation (with a Copy button).
+
+It is opt-in. chezmoi deploys the files, and one command sets it up:
+
+```sh
+~/scripts/plamo-translate/install.sh              # install / re-install
+~/scripts/plamo-translate/install.sh --uninstall  # stop the server, remove the symlink
+```
+
+The installer installs `llama.cpp` with Homebrew, runs `llama-server` on `127.0.0.1:8765` as the LaunchAgent `com.simon.plamo-server`, and links `~/.local/bin/plamo-translate`. It reuses the GGUF that the Sakutto browser extension downloaded (`~/Documents/Sakutto/sakutto-models/`), or downloads it (~1.7 GB, PLaMo Community License). Set `PLAMO_MODEL=/path/to/model.gguf` to use another file.
+
+The hotkey is a rule in the managed Karabiner config. It reads the selection through the Accessibility API, and falls back to Cmd+C with the clipboard restored afterwards. On first use, allow the Karabiner helper or `osascript` under **System Settings → Privacy & Security → Accessibility**.
+
+The CLI also works on its own:
+
+```sh
+echo "Hello, how are you?" | plamo-translate      # -> zh-hant
+echo "你好" | plamo-translate en                  # any PLaMo target_lang code
+```
 
 ## Remote deploy from an already-configured machine
 

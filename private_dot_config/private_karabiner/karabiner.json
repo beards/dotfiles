@@ -227,6 +227,28 @@
                                 ]
                             }
                         ]
+                    },
+                    {
+                        "description": "Ctrl+Option+T: translate selection with PLaMo",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "t",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "control",
+                                            "option"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "shell_command": "\"$HOME/.local/bin/plamo-translate\" --dialog --selection"
+                                    }
+                                ]
+                            }
+                        ]
                     }
                 ]
             },

@@ -1,0 +1,68 @@
+#!/opt/homebrew/bin/python3 -I
+"""Translate text with the local PLaMo llama-server.
+
+Usage: plamo-translate [target_lang] [--dialog] [--selection]
+  --selection  read the frontmost app's selected text instead of stdin
+  --dialog     show feedback and the result in macOS UI instead of stdout
+"""
+import json, os, subprocess, sys, urllib.request
+
+FLAGS = {"--dialog", "--selection"}
+args = [a for a in sys.argv[1:] if a not in FLAGS]
+SHOW_DIALOG = "--dialog" in sys.argv
+FROM_SELECTION = "--selection" in sys.argv
+TARGET = args[0] if args else "zh-hant"
+URL = "http://127.0.0.1:8765/v1/chat/completions"
+GRAB = os.path.join(os.path.dirname(os.path.realpath(__file__)), "plamo-grab-selection.js")
+TITLE = "PLaMo Translate"
+
+def log_error(text):
+    open("/tmp/plamo-translate.err", "a").write(text)
+
+def dialog(text):
+    script = ('on run argv\n'
+              'set r to display dialog (item 1 of argv) with title (item 2 of argv) '
+              'buttons {"Copy", "OK"} default button "OK"\n'
+              'if button returned of r is "Copy" then set the clipboard to (item 1 of argv)\n'
+              'end run')
+    r = subprocess.run(["osascript", "-e", script, text, TITLE], capture_output=True, text=True)
+    if r.returncode:
+        log_error(r.stderr)
+
+def notify(text):
+    subprocess.Popen(["osascript", "-e", f'display notification "{text}" with title "{TITLE}"'])
+
+if SHOW_DIALOG:
+    # Immediate feedback, before the selection grab and the model run.
+    subprocess.Popen(["afplay", "/System/Library/Sounds/Tink.aiff"])
+
+if FROM_SELECTION:
+    r = subprocess.run(["osascript", "-l", "JavaScript", GRAB], capture_output=True, text=True)
+    if r.returncode:
+        log_error(r.stderr)
+    src = r.stdout.strip()
+else:
+    src = sys.stdin.read().strip()
+
+if not src:
+    if SHOW_DIALOG:
+        notify("No selected text found")
+    sys.exit(0)
+if SHOW_DIALOG:
+    notify("Translating…")
+
+body = json.dumps({"model": "plamo-3-translate", "messages": [
+    {"role": "system", "content": f"[plamo-translate]\ntarget_lang={TARGET}"},
+    {"role": "user", "content": src}]}).encode()
+try:
+    req = urllib.request.Request(URL, body, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        out = json.load(r)["choices"][0]["message"]["content"].strip()
+except Exception as e:
+    msg = f"PLaMo server error: {e}"
+    dialog(msg) if SHOW_DIALOG else print(msg, file=sys.stderr)
+    sys.exit(1)
+if SHOW_DIALOG:
+    dialog(out)
+else:
+    print(out)
